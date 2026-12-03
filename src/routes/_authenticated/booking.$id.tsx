@@ -17,6 +17,7 @@ import { LoadingState, ErrorState } from "@/components/States";
 import { SummitCertificateModal } from "@/components/SummitCertificateModal";
 import { supabase } from "@/integrations/supabase/client";
 import { batalBooking } from "@/lib/booking.functions";
+import { batalBookingClient, isStaticClientOnly } from "@/lib/booking-client";
 import { rupiah } from "@/data/muria";
 
 export const Route = createFileRoute("/_authenticated/booking/$id")({
@@ -85,7 +86,9 @@ function DetailBooking() {
   async function onBatal() {
     setProses(true);
     try {
-      const r = await batal({ data: { id } });
+      const r = isStaticClientOnly()
+        ? await batalBookingClient(id)
+        : await batal({ data: { id } }).catch(() => batalBookingClient(id));
       if (r && "ok" in r && r.ok) {
         toast.success("Booking dibatalkan. Kuota dikembalikan.");
         muat();

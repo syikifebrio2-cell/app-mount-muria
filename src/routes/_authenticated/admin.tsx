@@ -8,6 +8,7 @@ import { JALUR, rupiah } from "@/data/muria";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth, useIsAdmin } from "@/hooks/useAuth";
 import { validasiTiket as validasiTiketFn } from "@/lib/booking.functions";
+import { isStaticClientOnly, validasiTiketClient } from "@/lib/booking-client";
 
 export const Route = createFileRoute("/_authenticated/admin")({
   head: () => ({
@@ -120,7 +121,9 @@ function Admin() {
   const cekTiket = async () => {
     const cari = kode.trim().toUpperCase();
     if (!cari) return;
-    const hasil = await validasiFn({ data: { kode: cari } });
+    const hasil = isStaticClientOnly()
+      ? await validasiTiketClient(cari)
+      : await validasiFn({ data: { kode: cari } }).catch(() => validasiTiketClient(cari));
     if (!hasil.ok) {
       toast.error(hasil.pesan);
       return;

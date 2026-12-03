@@ -7,6 +7,7 @@ import { PhoneShell, ScreenHeader } from "@/components/PhoneShell";
 import { useAuth } from "@/hooks/useAuth";
 import { useBookingDraft, simpanDraft, hapusDraft } from "@/lib/booking-draft";
 import { buatBooking } from "@/lib/booking.functions";
+import { buatBookingClient, isStaticClientOnly } from "@/lib/booking-client";
 import { rupiah } from "@/data/muria";
 
 export const Route = createFileRoute("/_authenticated/pembayaran")({
@@ -56,14 +57,15 @@ function Pembayaran() {
     setProses(true);
     try {
       simpanDraft({ metode: pilih, total });
-      const booking = await buatBookingFn({
-        data: {
-          ...draft,
-          metode: pilih,
-          total,
-          rincian: [...draft.rincian, { label: "Biaya layanan aplikasi", nominal: layanan }],
-        },
-      });
+      const payload = {
+        ...draft,
+        metode: pilih,
+        total,
+        rincian: [...draft.rincian, { label: "Biaya layanan aplikasi", nominal: layanan }],
+      };
+      const booking = isStaticClientOnly()
+        ? await buatBookingClient(payload)
+        : await buatBookingFn({ data: payload }).catch(() => buatBookingClient(payload));
       hapusDraft();
       toast.success(`Pembayaran (mock) berhasil · ${booking.kode_booking}`);
       navigate({ to: "/tiket" });

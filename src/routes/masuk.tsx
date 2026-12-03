@@ -93,7 +93,7 @@ function Masuk() {
           password: sandiBersih,
         });
         if (error && error.message.includes("not confirmed") && emailLogin().endsWith("@hp.muriatrail.app")) {
-          await konfirmasiAkunHp({ data: { email: emailLogin() } });
+          await konfirmasiAkunHp({ data: { email: emailLogin() } }).catch(() => {});
           ({ error } = await supabase.auth.signInWithPassword({ email: emailLogin(), password: sandiBersih }));
         }
         if (error) throw error;
